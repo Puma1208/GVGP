@@ -1,8 +1,12 @@
 package tracks.singlePlayer;
 
+import java.util.ArrayList;
 import java.util.Random;
 
+import core.game.Game;
+import core.game.GameDescription;
 import core.logging.Logger;
+import core.vgdl.VGDLParser;
 import tools.Utils;
 import tracks.ArcadeMachine;
 
@@ -37,10 +41,12 @@ public class Test {
 		int seed = new Random().nextInt();
 
 		// Game and level to play
-		int gameIdx = 22;
+		int gameIdx = 41;
 		int levelIdx = 0; // level names from 0 to 4 (game_lvlN.txt).
 		String gameName = games[gameIdx][1];
 		String game = games[gameIdx][0];
+		System.out.println("Games[0] = " + games[gameIdx][0]);
+		System.out.println("Games[1] = " + games[gameIdx][1]);
 		String level1 = game.replace(gameName, gameName + "_lvl" + levelIdx);
 
 		String recordActionsFile = null;// "actions_" + games[gameIdx] + "_lvl"
@@ -53,7 +59,6 @@ public class Test {
 
 		// 2. This plays a game in a level by the controller.
 		ArcadeMachine.runOneGame(game, level1, visuals, maastCTS, recordActionsFile, seed, 0);
-
 
 		// 3. This replays a game from an action file previously recorded
 	//	 String readActionsFile = recordActionsFile;
@@ -89,4 +94,26 @@ public class Test {
 
 
     }
+    public void storeGameData(String game){
+		VGDLParser parser = new VGDLParser();
+		Game gameDescription = parser.parseGame(game);
+		System.out.println("get data about the avatar = " + gameDescription.getSpriteData());
+
+		for(GameDescription.SpriteData spriteData: gameDescription.getSpriteData()) {
+			if(spriteData.isAvatar){
+				// Store the type of avatar
+			}
+			else if(spriteData.isNPC){
+
+			}else if(spriteData.isResource){
+
+			}else if(spriteData.isPortal){
+
+			}else if(spriteData.isStatic){
+				System.out.println("Static data " + spriteData.type);
+			}
+
+
+		}
+	}
 }
