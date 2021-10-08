@@ -11,9 +11,11 @@ import MaastCTS2.selection.ol.ProgressiveHistory;
 import core.game.Game;
 import core.game.GameDescription;
 import core.vgdl.VGDLParser;
+import core.vgdl.VGDLRegistry;
 import tools.Utils;
 import tracks.ArcadeMachine;
 
+import java.util.ArrayList;
 import java.util.Random;
 import java.util.stream.IntStream;
 
@@ -27,7 +29,20 @@ public class TestMultipleGames {
 
         boolean visuals = false;
         int seed = new Random().nextInt();
-        int[] levels = IntStream.range(0, 4).toArray();
+        int gameIdx = 21;
+        int levelIdx = 1;
+        String gameName = games[gameIdx][1];
+        String game = games[gameIdx][0];
+        String level1 = game.replace(gameName, gameName + "_lvl" + levelIdx);
+
+        String recordActionsFile = null;
+        System.out.println("Games[0] = " + games[gameIdx][0]);
+        System.out.println("Games[1] = " + games[gameIdx][1]);
+        ArcadeMachine.runOneGame(game, level1, true, MaastCTS, recordActionsFile, seed, 0);
+        storeGameData(game);
+
+        // For running all games
+        /*int[] levels = IntStream.range(0, 4).toArray();
 
         for(String[] game: games){
             // Store information about the game to the CSV file
@@ -52,11 +67,112 @@ public class TestMultipleGames {
 
                 }
             }
-        }
+        }*/
     }
 
-    public void storeData(Game game){
+    public static void storeGameData(String game){
 
+        VGDLParser parser = new VGDLParser();
+        Game gameDescription = parser.parseGame(game);
+        int avatarIndex = VGDLRegistry.GetInstance().getRegisteredSpriteValue("avatar");
+
+        // Sprite Data & Interaction Data
+        String avatarType;
+        ArrayList<String> typesNPC = new ArrayList<>();
+        int resources = 0;
+        int portals = 0;
+        ArrayList<String> typesImmovable = new ArrayList<>();
+        ArrayList<String> typesPassive = new ArrayList<>();
+
+        ArrayList<String> interactionWithAvatar = new ArrayList<>();
+
+        for(GameDescription.SpriteData sprite: gameDescription.getSpriteData()) {
+            // check interaction with all the sprites
+            // Check whether the interaction happens with the goal => the sprite is killed but he wins the game!
+            if (sprite.isAvatar) {
+                avatarType = sprite.type;
+                // If the avatar has interaction with itself (?) to not check it twice (NECESSARY?)
+                if (gameDescription.getInteractionData(avatarIndex, avatarIndex) != null) {
+                    for (GameDescription.InteractionData interaction : gameDescription.getInteractionData(avatarIndex, avatarIndex)) {
+                        interactionWithAvatar.add(interaction.type);
+                    }
+                } else {
+                    // Interaction Data
+                    // Interactions of the Avatar and other possible sprite(s)
+                    int typeSprite = VGDLRegistry.GetInstance().getRegisteredSpriteValue(sprite.name);
+                    if (gameDescription.getInteractionData(avatarIndex, typeSprite) != null) {
+                        for (GameDescription.InteractionData interaction : gameDescription.getInteractionData(avatarIndex, typeSprite)) {
+                            interactionWithAvatar.add(interaction.type);
+                            System.out.println("Interaction between avatar and sprite " + VGDLRegistry.GetInstance().getRegisteredSpriteKey(typeSprite) + " => " + interaction.type);
+                        }
+                    }
+                    if (gameDescription.getInteractionData(typeSprite, avatarIndex) != null) {
+                        for (GameDescription.InteractionData interaction : gameDescription.getInteractionData(typeSprite, avatarIndex)) {
+                            interactionWithAvatar.add(interaction.type);
+                            System.out.println("Interaction between sprite and avatar " + VGDLRegistry.GetInstance().getRegisteredSpriteKey(typeSprite) + " => " + interaction.type);
+                        }
+                    }
+                    if (sprite.isNPC) {
+                        typesNPC.add(sprite.type);
+                    } else if (sprite.isResource) {
+                        resources += 1;
+                    } else if (sprite.isPortal) {
+                        portals += 1;
+                    } else if (sprite.isStatic) {
+                        typesImmovable.add(sprite.type);
+                    }
+                }
+            }
+        }
+
+        String typesNPCString = listToString(typesNPC, " ");
+        String typesImmovableString = listToString(typesImmovable, " ");
+        String typesPassiveString = listToString(typesPassive, " ");
+        String interactionsTypes = listToString(interactionWithAvatar, " ");
+
+        // Termination Data
+        ArrayList<String> winTerminationType = new ArrayList<>();
+        ArrayList<String> winTerminationLimit = new ArrayList<>();
+        ArrayList<String> winTerminationAvatar = new ArrayList<>();
+        ArrayList<String> loseTerminationType = new ArrayList<>();
+        ArrayList<String> loseTerminationLimit = new ArrayList<>();
+        ArrayList<String> loseTerminationAvatar = new ArrayList<>();
+
+        for(GameDescription.TerminationData termination: gameDescription.getTerminationData()){
+            if(termination.win.toLowerCase()=="true"){
+                winTerminationType.add(termination.type);
+                winTerminationLimit.add(String.valueOf(termination.limit));
+                winTerminationAvatar.add(listToString(termination.sprites, "-"));
+            }else{
+                loseTerminationType.add(termination.type);
+                loseTerminationLimit.add(String.valueOf(termination.limit));
+                loseTerminationAvatar.add(listToString(termination.sprites, "-"));
+            }
+        }
+
+        String winTerminationTypeStr = listToString(winTerminationType, " ");
+        String winTerminationLimitStr = listToString(winTerminationLimit, " ");
+        String winTerminationAvatarStr = listToString(winTerminationAvatar, " ");
+
+        String looseTerminationTypeStr = listToString(loseTerminationType, " ");
+        String looseTerminationLimitStr = listToString(loseTerminationLimit, " ");
+        String looseTerminationAvatarStr = listToString(loseTerminationAvatar, " ");
+
+    }
+
+    public static String listToString(ArrayList<String> list, String delimiter){
+        StringBuilder s = new StringBuilder("[");
+        for(String el:list){
+            s.append(el).append(delimiter);
+        }
+
+        String listAsString = s.toString();
+        // remove last comma
+        if(listAsString.length()>0){
+            listAsString = listAsString.substring(0, listAsString.length()-1);
+            listAsString = listAsString + "]";
+        }
+        return listAsString;
     }
     /*       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
          Create in a loop the corresponding controllers

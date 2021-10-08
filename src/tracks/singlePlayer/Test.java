@@ -7,6 +7,7 @@ import core.game.Game;
 import core.game.GameDescription;
 import core.logging.Logger;
 import core.vgdl.VGDLParser;
+import core.vgdl.VGDLRegistry;
 import tools.Utils;
 import tracks.ArcadeMachine;
 
@@ -41,7 +42,7 @@ public class Test {
 		int seed = new Random().nextInt();
 
 		// Game and level to play
-		int gameIdx = 41;
+		int gameIdx = 29;
 		int levelIdx = 0; // level names from 0 to 4 (game_lvlN.txt).
 		String gameName = games[gameIdx][1];
 		String game = games[gameIdx][0];
@@ -91,29 +92,5 @@ public class Test {
 //			}
 //			ArcadeMachine.runGames(game, levels, M, sampleRHEAController, saveActions? actionFiles:null);
 //		}
-
-
     }
-    public void storeGameData(String game){
-		VGDLParser parser = new VGDLParser();
-		Game gameDescription = parser.parseGame(game);
-		System.out.println("get data about the avatar = " + gameDescription.getSpriteData());
-
-		for(GameDescription.SpriteData spriteData: gameDescription.getSpriteData()) {
-			if(spriteData.isAvatar){
-				// Store the type of avatar
-			}
-			else if(spriteData.isNPC){
-
-			}else if(spriteData.isResource){
-
-			}else if(spriteData.isPortal){
-
-			}else if(spriteData.isStatic){
-				System.out.println("Static data " + spriteData.type);
-			}
-
-
-		}
-	}
 }
