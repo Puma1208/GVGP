@@ -10,6 +10,7 @@ import MaastCTS2.selection.ol.OlUctSelection;
 import MaastCTS2.selection.ol.ProgressiveHistory;
 import core.game.Game;
 import core.game.GameDescription;
+import core.vgdl.VGDLFactory;
 import core.vgdl.VGDLParser;
 import core.vgdl.VGDLRegistry;
 import tools.Utils;
@@ -38,8 +39,10 @@ public class TestMultipleGames {
         String recordActionsFile = null;
         System.out.println("Games[0] = " + games[gameIdx][0]);
         System.out.println("Games[1] = " + games[gameIdx][1]);
-        ArcadeMachine.runOneGame(game, level1, true, MaastCTS, recordActionsFile, seed, 0);
         storeGameData(game);
+
+        ArcadeMachine.runOneGame(game, level1, true, MaastCTS, recordActionsFile, seed, 0);
+
 
         // For running all games
         /*int[] levels = IntStream.range(0, 4).toArray();
@@ -72,8 +75,13 @@ public class TestMultipleGames {
 
     public static void storeGameData(String game){
 
-        VGDLParser parser = new VGDLParser();
-        Game gameDescription = parser.parseGame(game);
+        //VGDLParser parser = new VGDLParser();
+        //Game gameDescription = parser.parseGame(game);
+        VGDLFactory.GetInstance().init(); // This always first thing to do.
+        VGDLRegistry.GetInstance().init();
+        Game gameDescription = new VGDLParser().parseGame(game);
+        //gameDescription.buildLevel(level_file, randomSeed);
+
         int avatarIndex = VGDLRegistry.GetInstance().getRegisteredSpriteValue("avatar");
 
         // Sprite Data & Interaction Data
@@ -157,7 +165,6 @@ public class TestMultipleGames {
         String looseTerminationTypeStr = listToString(loseTerminationType, " ");
         String looseTerminationLimitStr = listToString(loseTerminationLimit, " ");
         String looseTerminationAvatarStr = listToString(loseTerminationAvatar, " ");
-
     }
 
     public static String listToString(ArrayList<String> list, String delimiter){
