@@ -1,0 +1,324 @@
+package tracks;
+
+import MaastCTS2.controller.IController;
+import MaastCTS2.controller.MctsController;
+import MaastCTS2.heuristics.states.IPlayoutEvaluation;
+import MaastCTS2.move_selection.IMoveSelectionStrategy;
+import MaastCTS2.playout.IPlayoutStrategy;
+import MaastCTS2.selection.ISelectionStrategy;
+import core.game.Game;
+import core.game.GameDescription;
+import core.game.StateObservation;
+import core.vgdl.VGDLFactory;
+import core.vgdl.VGDLParser;
+import core.vgdl.VGDLRegistry;
+import ontology.Types;
+
+import java.awt.*;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+public class StoreToCsv {
+
+    // Store one line as all information of the game
+
+    // When analyzing data, don't forget to get the number of NPCs, etc.
+    // Game Description data
+    String gameName;
+    String level;
+
+    String avatarType;
+    String nResources;
+    String nPortals;
+
+    String typesNPC;
+    String typesImmovable;
+    String typesPassive;
+    String interactionsWithAvatarTypes;
+
+    String terminationWinType;
+    String terminationWinLimit;
+    String terminationWinSprites;
+
+    String terminationLoseType;
+    String terminationLoseLimit;
+    String terminationLoseSprites;
+
+
+    // Level description Data
+    // Ration of how sparse or how filled the game is
+
+    // State Observation Data
+    String blockSize;
+    String worldWidth;
+    String worldHeight;
+    String avatarX; String avatarY;
+    String nGameResources;
+    String nAvatarResources;
+    String nNPC;
+    String nImmovable;
+    String nMovable;
+    String nPortalPositions;
+    String avatarActions;
+
+
+    // Agent information (parameters, boolean, ...)
+    String selectionStrategy; // ProgressiveHistory or OlUctSelection
+    String c;
+    String w;
+    String playoutStrategy; // MastPlayout or NstPlayout or RandomPlayout
+    String maxPlayoutDepth;
+    String epsilon;
+    String minNGramVisitCount;
+    String maxNGramSize;
+    String moveSelectionStrategy; // MaxAvgScore
+    String playoutEvaluation; // GvgAiEvaluation should store them?
+    String booleanInitBreadthFirst;
+    String booleanNoveltyBasedPrunning;
+    String booleanExploreLosses;
+    String booleanKnowledgeBasedEval;
+    String booleanTreeReuse;
+    String treeReuseGamma; // double
+    String maxNumSafetyChecks; // int
+    String booleanAlswaysKB;
+    String booleanNoTreeReeuseBFTI;
+
+
+
+    public void addStringToGame(String data){
+
+    }
+
+    public void storeLevelDescription(){
+
+    }
+    public static void initCSV(){
+        try (PrintWriter writer = new PrintWriter(new File("test.csv"))) {
+
+            StringBuilder sb = new StringBuilder();
+
+        } catch (FileNotFoundException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+    public static void storeGameToCsv(){
+        // Store for one game played with the Game Description, Level Description, Agent Information and outcome
+        // reset all information
+        // Close the procedure when all information of all games are stored
+
+    }
+
+    public void storeGameDescriptionData(String game){
+        VGDLFactory.GetInstance().init(); // This always first thing to do.
+        VGDLRegistry.GetInstance().init();
+        Game gameDescription = new VGDLParser().parseGame(game);
+
+        // Sprite data & interaction data (to save time by making more loops)
+        int avatarIndex = VGDLRegistry.GetInstance().getRegisteredSpriteValue("avatar");
+
+        ArrayList<String> typesNPC = new ArrayList<>();
+        ArrayList<String> typesImmovable = new ArrayList<>();
+        ArrayList<String> typesPassive = new ArrayList<>();
+        int resources = 0; int portals = 0;
+
+
+        ArrayList<String> interactionWithAvatar = new ArrayList<>();
+        for(GameDescription.SpriteData sprite: gameDescription.getSpriteData()) {
+            // check interaction with all the sprites
+            // Check whether the interaction happens with the goal => the sprite is killed but he wins the game!
+            if (sprite.isAvatar) {
+                this.avatarType = sprite.type;
+                // If the avatar has interaction with itself (?) to not check it twice (NECESSARY?)
+                if (gameDescription.getInteractionData(avatarIndex, avatarIndex) != null) {
+                    for (GameDescription.InteractionData interaction : gameDescription.getInteractionData(avatarIndex, avatarIndex)) {
+                        interactionWithAvatar.add(interaction.type);
+                    }
+                } else {
+                    // Interaction Data
+                    // Interactions of the Avatar and other possible sprite(s)
+                    int typeSprite = VGDLRegistry.GetInstance().getRegisteredSpriteValue(sprite.name);
+                    if (gameDescription.getInteractionData(avatarIndex, typeSprite) != null) {
+                        for (GameDescription.InteractionData interaction : gameDescription.getInteractionData(avatarIndex, typeSprite)) {
+                            interactionWithAvatar.add(interaction.type);
+                        }
+                    }
+                    if (gameDescription.getInteractionData(typeSprite, avatarIndex) != null) {
+                        for (GameDescription.InteractionData interaction : gameDescription.getInteractionData(typeSprite, avatarIndex)) {
+                            interactionWithAvatar.add(interaction.type);
+                        }
+                    }
+                    if (sprite.isNPC) {
+                        typesNPC.add(sprite.type);
+                    } else if (sprite.isResource) {
+                        resources += 1;
+                    } else if (sprite.isPortal) {
+                        portals += 1;
+                    } else if (sprite.isStatic) {
+                        typesImmovable.add(sprite.type);
+                    }
+                }
+            }
+        }
+        this.typesNPC = listToString(typesNPC, " ");
+        this.typesImmovable = listToString(typesImmovable, " ");
+        this.typesPassive = listToString(typesPassive, " ");
+        this.interactionsWithAvatarTypes = listToString(interactionWithAvatar, " ");
+        this.nResources = String.valueOf(resources);
+        this.nPortals = String.valueOf(portals);
+
+        // Termination Data
+        ArrayList<String> winTerminationType = new ArrayList<>();
+        ArrayList<String> winTerminationLimit = new ArrayList<>();
+        ArrayList<String> winTerminationSprites = new ArrayList<>();
+        ArrayList<String> loseTerminationType = new ArrayList<>();
+        ArrayList<String> loseTerminationLimit = new ArrayList<>();
+        ArrayList<String> loseTerminationSprites = new ArrayList<>();
+        for(GameDescription.TerminationData termination: gameDescription.getTerminationData()){
+            if(termination.win.toLowerCase()=="true"){
+                winTerminationType.add(termination.type);
+                winTerminationLimit.add(String.valueOf(termination.limit));
+                winTerminationSprites.add(StoreToCsv.listToString(termination.sprites, "-"));
+            }else{
+                loseTerminationType.add(termination.type);
+                loseTerminationLimit.add(String.valueOf(termination.limit));
+                loseTerminationSprites.add(StoreToCsv.listToString(termination.sprites, "-"));
+            }
+        }
+
+        this.terminationWinType = listToString(winTerminationType, " ");
+        this.terminationWinLimit = listToString(winTerminationLimit, " ");
+        this.terminationWinSprites = listToString(winTerminationSprites, " ");
+        this.terminationLoseType = listToString(loseTerminationType, " ");
+        this.terminationLoseLimit = listToString(loseTerminationLimit, " ");
+        this.terminationLoseSprites = listToString(loseTerminationSprites, " ");
+
+    }
+
+    // Information available to the agent
+    public void storeStateObservationData(StateObservation so){
+
+        this.blockSize = String.valueOf(so.getBlockSize());
+        this.worldWidth = String.valueOf(so.getWorldDimension().getWidth());
+        this.worldHeight = String.valueOf(so.getWorldDimension().getHeight());
+        this.avatarX = String.valueOf(so.getAvatarPosition().x);
+        this.avatarY = String.valueOf(so.getAvatarPosition().y);
+        this.nGameResources = String.valueOf(so.getResourcesPositions().length);
+        this.nAvatarResources = String.valueOf(so.getAvatarResources());
+        this.nNPC = String.valueOf(so.getNPCPositions().length);
+        this.nImmovable = String.valueOf(so.getImmovablePositions().length);
+        this.nMovable = String.valueOf(so.getMovablePositions().length);
+        this.nPortalPositions = String.valueOf(so.getPortalsPositions().length);
+
+        // Check the actions the agent can do
+        ArrayList<Types.ACTIONS> avatarActions = so.getAvailableActions();
+        List<String> avatarActionsStrings = avatarActions.stream()
+                .map(object -> Objects.toString(object, null))
+                .collect(Collectors.toList());
+        this.avatarActions = listToString(avatarActionsStrings, " ");
+    }
+
+    public void storeAgentData(ISelectionStrategy selectionStrategy, IPlayoutStrategy playoutStrategy,
+                               IMoveSelectionStrategy moveSelectionStrategy, IPlayoutEvaluation playoutEval,
+                               boolean initBreadthFirst, boolean noveltyBasedPruning, boolean exploreLosses,
+                               boolean knowledgeBasedEval, boolean treeReuse,
+                               double treeReuseGamma, int maxNumSafetyChecks, boolean alwaysKB, boolean noTreeReuseBFTI){
+
+        this.selectionStrategy = selectionStrategy.getName();
+        List<String> paramsNameSelectionStrategy = new ArrayList<>();
+        paramsNameSelectionStrategy.add("c"); paramsNameSelectionStrategy.add("w");
+        List<String> parametersSelectionStrategy = getFromConfigDataString(selectionStrategy.getConfigDataString(), paramsNameSelectionStrategy);
+        this.c = parametersSelectionStrategy.get(paramsNameSelectionStrategy.indexOf("c"));
+        this.w = parametersSelectionStrategy.get(paramsNameSelectionStrategy.indexOf("w"));
+
+        this.playoutStrategy = playoutStrategy.getName();
+        // Find maxPlayoutDepth, epsilon, maxNGramSize, minNGramVisitCount
+        List<String> paramsNamePlayoutStrategy = new ArrayList<>();
+        paramsNamePlayoutStrategy.add("maxPlayoutDepth"); paramsNamePlayoutStrategy.add("epsilon");
+        paramsNamePlayoutStrategy.add("maxNGramSize"); paramsNamePlayoutStrategy.add("minNGramVisitCount");
+        List<String> paramsPlayoutStrategy = getFromConfigDataString(playoutStrategy.getConfigDataString(), paramsNamePlayoutStrategy);
+        this.maxPlayoutDepth = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("maxPlayoutDepth"));
+        this.epsilon = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("epsilon"));
+        this.maxNGramSize = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("maxNGramSize"));
+        this.minNGramVisitCount = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("minNGramVisitCount"));
+
+        this.moveSelectionStrategy = moveSelectionStrategy.getName();
+        this.playoutEvaluation = playoutEval.getName();
+
+        this.booleanInitBreadthFirst = String.valueOf(initBreadthFirst);
+        this.booleanNoveltyBasedPrunning = String.valueOf(noveltyBasedPruning);
+        this.booleanExploreLosses = String.valueOf(exploreLosses);
+        this.booleanKnowledgeBasedEval = String.valueOf(knowledgeBasedEval);
+        this.booleanTreeReuse = String.valueOf(treeReuse);
+        this.booleanAlswaysKB = String.valueOf(alwaysKB);
+        this.booleanNoTreeReeuseBFTI = String.valueOf(noTreeReuseBFTI);
+
+        this.treeReuseGamma = String.valueOf(treeReuseGamma);
+        this.maxNumSafetyChecks = String.valueOf(maxNumSafetyChecks);
+
+    }
+
+    public static String listToString(List<String> list, String delimiter){
+        StringBuilder s = new StringBuilder("[");
+        for(String el:list){
+            s.append(el).append(delimiter);
+        }
+
+        String listAsString = s.toString();
+        // remove last comma
+        if(listAsString.length()>0){
+            listAsString = listAsString.substring(0, listAsString.length()-1);
+            listAsString = listAsString + "]";
+        }
+        return listAsString;
+    }
+
+    /**
+        @param extractFrom a string containing the name of variables and the corresponding values
+        @param valueToExtract a string corresponding the variable of which we want to get the value of
+        @return the double value of the variable contained in the string extractFrom
+     */
+    public static double getFromString(String extractFrom, String valueToExtract){
+        if(extractFrom.contains(valueToExtract)){
+            int intString = extractFrom.indexOf(valueToExtract);
+            int equalIndex = extractFrom.indexOf('=', intString);
+            int nextComma = extractFrom.indexOf(", ", equalIndex);
+            if(intString != -1 && equalIndex != -1 && nextComma!=-1){
+                return Double.parseDouble(extractFrom.substring(equalIndex+1, nextComma));
+            }else{
+                return Double.parseDouble(extractFrom.substring(equalIndex+1));
+            }
+        }
+        else return Double.NEGATIVE_INFINITY;
+
+    }
+
+    public static String getFromStringAsDouble(String extractFrom, String variableName){
+        if(extractFrom.contains(variableName)){
+            int intString = extractFrom.indexOf(variableName);
+            int equalIndex = extractFrom.indexOf('=', intString);
+            int nextComma = extractFrom.indexOf(", ", equalIndex);
+            if(intString != -1 && equalIndex != -1 && nextComma!=-1){
+                return String.valueOf(Double.parseDouble(extractFrom.substring(equalIndex+1, nextComma)));
+            }else{
+                return String.valueOf(Double.parseDouble(extractFrom.substring(equalIndex+1)));
+            }
+        }
+        else return "null";
+    }
+
+
+    public static List<String> getFromConfigDataString(String extractFrom, List<String> strings){
+        System.out.println("String: " + extractFrom);
+        List<String> values = new ArrayList<>();
+        for(String s: strings){
+            values.add(getFromStringAsDouble(extractFrom, s));
+        }
+        return values;
+    }
+}
