@@ -2,6 +2,8 @@ package tracks.singlePlayer;
 
 import tools.Utils;
 import tracks.ArcadeMachine;
+import tracks.StoreToCsv;
+
 import java.util.Random;
 
 public class TestMultipleGames {
@@ -14,7 +16,7 @@ public class TestMultipleGames {
 
         boolean visuals = false;
         int seed = new Random().nextInt();
-        int gameIdx = 11;
+        int gameIdx = 56;
         int levelIdx = 0;
         String gameName = games[gameIdx][1];
         String game = games[gameIdx][0];
@@ -23,7 +25,7 @@ public class TestMultipleGames {
         String recordActionsFile = null;
         System.out.println("Games[0] = " + games[gameIdx][0]);
         System.out.println("Games[1] = " + games[gameIdx][1]);
-        //storeGameDescriptionData(game);
+        StoreToCsv.storeGameDescriptionData(game);
         // Store level description
 
 

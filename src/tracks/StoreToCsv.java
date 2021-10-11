@@ -8,6 +8,7 @@ import MaastCTS2.playout.IPlayoutStrategy;
 import MaastCTS2.selection.ISelectionStrategy;
 import core.game.Game;
 import core.game.GameDescription;
+import core.game.Observation;
 import core.game.StateObservation;
 import core.vgdl.VGDLFactory;
 import core.vgdl.VGDLParser;
@@ -18,6 +19,7 @@ import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -33,39 +35,40 @@ public class StoreToCsv {
     String gameName;
     String level;
 
-    String avatarType;
-    String nResources;
-    String nPortals;
+    static String avatarType;
+    static String nResources;
+    static String nPortals;
 
-    String typesNPC;
-    String typesImmovable;
-    String typesPassive;
-    String interactionsWithAvatarTypes;
+    static String typesNPC;
+    static String typesImmovable;
+    static String typesPassive;
+    static String interactionsWithAvatarTypes;
 
-    String terminationWinType;
-    String terminationWinLimit;
-    String terminationWinSprites;
+    static String terminationWinType;
+    static String terminationWinLimit;
+    static String terminationWinSprites;
 
-    String terminationLoseType;
-    String terminationLoseLimit;
-    String terminationLoseSprites;
+    static String terminationLoseType;
+    static String terminationLoseLimit;
+    static String terminationLoseSprites;
 
 
     // Level description Data
     // Ration of how sparse or how filled the game is
 
     // State Observation Data
-    String blockSize;
-    String worldWidth;
-    String worldHeight;
-    String avatarX; String avatarY;
-    String nGameResources;
-    String nAvatarResources;
-    String nNPC;
-    String nImmovable;
-    String nMovable;
-    String nPortalPositions;
-    String avatarActions;
+    static String blockSize;
+    static String worldWidth;
+    static String worldHeight;
+    static String avatarX;
+    static String avatarY;
+    static String nGameResources;
+    static String nAvatarResources;
+    static String nNPC;
+    static String nImmovableType;
+    static String nMovableType;
+    static String nPortalPositions;
+    static String avatarActions;
 
 
     // Agent information (parameters, boolean, ...)
@@ -88,8 +91,6 @@ public class StoreToCsv {
     String maxNumSafetyChecks; // int
     String booleanAlswaysKB;
     String booleanNoTreeReeuseBFTI;
-
-
 
     public void addStringToGame(String data){
 
@@ -114,7 +115,8 @@ public class StoreToCsv {
 
     }
 
-    public void storeGameDescriptionData(String game){
+    public static void storeGameDescriptionData(String game){
+        System.out.println("StoreToCsv line 119 " );
         VGDLFactory.GetInstance().init(); // This always first thing to do.
         VGDLRegistry.GetInstance().init();
         Game gameDescription = new VGDLParser().parseGame(game);
@@ -122,9 +124,9 @@ public class StoreToCsv {
         // Sprite data & interaction data (to save time by making more loops)
         int avatarIndex = VGDLRegistry.GetInstance().getRegisteredSpriteValue("avatar");
 
-        ArrayList<String> typesNPC = new ArrayList<>();
-        ArrayList<String> typesImmovable = new ArrayList<>();
-        ArrayList<String> typesPassive = new ArrayList<>();
+        ArrayList<String> typesNPCList = new ArrayList<>();
+        ArrayList<String> typesImmovableList = new ArrayList<>();
+        ArrayList<String> typesPassiveList = new ArrayList<>();
         int resources = 0; int portals = 0;
 
 
@@ -132,8 +134,10 @@ public class StoreToCsv {
         for(GameDescription.SpriteData sprite: gameDescription.getSpriteData()) {
             // check interaction with all the sprites
             // Check whether the interaction happens with the goal => the sprite is killed but he wins the game!
+
+
             if (sprite.isAvatar) {
-                this.avatarType = sprite.type;
+                avatarType = sprite.type;
                 // If the avatar has interaction with itself (?) to not check it twice (NECESSARY?)
                 if (gameDescription.getInteractionData(avatarIndex, avatarIndex) != null) {
                     for (GameDescription.InteractionData interaction : gameDescription.getInteractionData(avatarIndex, avatarIndex)) {
@@ -154,23 +158,23 @@ public class StoreToCsv {
                         }
                     }
                     if (sprite.isNPC) {
-                        typesNPC.add(sprite.type);
+                        typesNPCList.add(sprite.type);
                     } else if (sprite.isResource) {
                         resources += 1;
                     } else if (sprite.isPortal) {
                         portals += 1;
                     } else if (sprite.isStatic) {
-                        typesImmovable.add(sprite.type);
+                        typesImmovableList.add(sprite.type);
                     }
                 }
             }
         }
-        this.typesNPC = listToString(typesNPC, " ");
-        this.typesImmovable = listToString(typesImmovable, " ");
-        this.typesPassive = listToString(typesPassive, " ");
-        this.interactionsWithAvatarTypes = listToString(interactionWithAvatar, " ");
-        this.nResources = String.valueOf(resources);
-        this.nPortals = String.valueOf(portals);
+        typesNPC = listToString(typesNPCList, " ");
+        typesImmovable= listToString(typesImmovableList, " ");
+        typesPassive = listToString(typesPassiveList, " ");
+        interactionsWithAvatarTypes = listToString(interactionWithAvatar, " ");
+        nResources = String.valueOf(resources);
+        nPortals = String.valueOf(portals);
 
         // Termination Data
         ArrayList<String> winTerminationType = new ArrayList<>();
@@ -191,36 +195,42 @@ public class StoreToCsv {
             }
         }
 
-        this.terminationWinType = listToString(winTerminationType, " ");
-        this.terminationWinLimit = listToString(winTerminationLimit, " ");
-        this.terminationWinSprites = listToString(winTerminationSprites, " ");
-        this.terminationLoseType = listToString(loseTerminationType, " ");
-        this.terminationLoseLimit = listToString(loseTerminationLimit, " ");
-        this.terminationLoseSprites = listToString(loseTerminationSprites, " ");
+        terminationWinType = listToString(winTerminationType, " ");
+        terminationWinLimit = listToString(winTerminationLimit, " ");
+        terminationWinSprites = listToString(winTerminationSprites, " ");
+        terminationLoseType = listToString(loseTerminationType, " ");
+        terminationLoseLimit = listToString(loseTerminationLimit, " ");
+        terminationLoseSprites = listToString(loseTerminationSprites, " ");
 
     }
 
     // Information available to the agent
-    public void storeStateObservationData(StateObservation so){
+    public static void storeStateObservationData(StateObservation so)throws NullPointerException{
 
-        this.blockSize = String.valueOf(so.getBlockSize());
-        this.worldWidth = String.valueOf(so.getWorldDimension().getWidth());
-        this.worldHeight = String.valueOf(so.getWorldDimension().getHeight());
-        this.avatarX = String.valueOf(so.getAvatarPosition().x);
-        this.avatarY = String.valueOf(so.getAvatarPosition().y);
-        this.nGameResources = String.valueOf(so.getResourcesPositions().length);
-        this.nAvatarResources = String.valueOf(so.getAvatarResources());
-        this.nNPC = String.valueOf(so.getNPCPositions().length);
-        this.nImmovable = String.valueOf(so.getImmovablePositions().length);
-        this.nMovable = String.valueOf(so.getMovablePositions().length);
-        this.nPortalPositions = String.valueOf(so.getPortalsPositions().length);
+        blockSize = String.valueOf(so.getBlockSize());
+        worldWidth = String.valueOf(so.getWorldDimension().getWidth());
+        worldHeight = String.valueOf(so.getWorldDimension().getHeight());
+        avatarX = String.valueOf(so.getAvatarPosition().x);
+        avatarY = String.valueOf(so.getAvatarPosition().y);
+
+        // Might be null :')
+
+        nImmovableType = String.valueOf(so.getImmovablePositions().length);
+        nGameResources = String.valueOf(so.getResourcesPositions().length);
+        nAvatarResources = String.valueOf(so.getAvatarResources());
+        nNPC = String.valueOf(so.getNPCPositions().length);
+        nImmovableType = String.valueOf(so.getImmovablePositions().length);
+        // Those are the types not the positions => should go inside to get the same number type or category
+        System.out.println("StoreToCSV line 232 " + so.getImmovablePositions().length);
+        nMovableType = String.valueOf(so.getMovablePositions().length);
+        nPortalPositions = String.valueOf(so.getPortalsPositions().length);
 
         // Check the actions the agent can do
-        ArrayList<Types.ACTIONS> avatarActions = so.getAvailableActions();
-        List<String> avatarActionsStrings = avatarActions.stream()
+        ArrayList<Types.ACTIONS> avatarActionsList = so.getAvailableActions();
+        List<String> avatarActionsStrings = avatarActionsList.stream()
                 .map(object -> Objects.toString(object, null))
                 .collect(Collectors.toList());
-        this.avatarActions = listToString(avatarActionsStrings, " ");
+        avatarActions = listToString(avatarActionsStrings, " ");
     }
 
     public void storeAgentData(ISelectionStrategy selectionStrategy, IPlayoutStrategy playoutStrategy,
@@ -321,4 +331,15 @@ public class StoreToCsv {
         }
         return values;
     }
+    
+
+    //public static String getLengthAsString(ArrayList<Observation>[] observations){
+    //    if(observations == null) return String.valueOf(0);
+    //    else
+    //        observations
+    //        for(Observation observation: observations){
+    //            // CHECK AGAIN WEHTHER THE INDEPENDENT ELEMENTS ARE TYPES ETC
+    //        }
+    //
+    //}
 }
