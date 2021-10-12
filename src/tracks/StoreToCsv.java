@@ -1,7 +1,5 @@
 package tracks;
 
-import MaastCTS2.controller.IController;
-import MaastCTS2.controller.MctsController;
 import MaastCTS2.heuristics.states.IPlayoutEvaluation;
 import MaastCTS2.move_selection.IMoveSelectionStrategy;
 import MaastCTS2.playout.IPlayoutStrategy;
@@ -15,13 +13,10 @@ import core.vgdl.VGDLParser;
 import core.vgdl.VGDLRegistry;
 import ontology.Types;
 
-import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
-import java.lang.reflect.Array;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -40,8 +35,11 @@ public class StoreToCsv {
     static String nPortals;
 
     static String typesNPC;
+    static String namesNPC;
     static String typesImmovable;
+    static String namesImmovable;
     static String typesPassive;
+    static String namesPassive;
     static String interactionsWithAvatarTypes;
 
     static String terminationWinType;
@@ -62,12 +60,14 @@ public class StoreToCsv {
     static String worldHeight;
     static String avatarX;
     static String avatarY;
-    static String nGameResources;
-    static String nAvatarResources;
-    static String nNPC;
-    static String nImmovableType;
-    static String nMovableType;
-    static String nPortalPositions;
+    static String nImmovableNames; // The type of the immovable object
+    static String nImmovableAmount; // The corresponding number of that object
+    static String nMovableNames;
+    static String nMovableAmount;
+    static String nResourcesNames;
+    static String nResourcesAmount;
+    static String nPortalsNames;
+    static String nPortalsAmount;
     static String avatarActions;
 
 
@@ -116,7 +116,6 @@ public class StoreToCsv {
     }
 
     public static void storeGameDescriptionData(String game){
-        System.out.println("StoreToCsv line 119 " );
         VGDLFactory.GetInstance().init(); // This always first thing to do.
         VGDLRegistry.GetInstance().init();
         Game gameDescription = new VGDLParser().parseGame(game);
@@ -125,8 +124,11 @@ public class StoreToCsv {
         int avatarIndex = VGDLRegistry.GetInstance().getRegisteredSpriteValue("avatar");
 
         ArrayList<String> typesNPCList = new ArrayList<>();
+        ArrayList<String> namesNPCList = new ArrayList<>();
         ArrayList<String> typesImmovableList = new ArrayList<>();
+        ArrayList<String> namesImmovableList = new ArrayList<>();
         ArrayList<String> typesPassiveList = new ArrayList<>();
+        ArrayList<String> namesPassiveList = new ArrayList<>();
         int resources = 0; int portals = 0;
 
 
@@ -134,8 +136,6 @@ public class StoreToCsv {
         for(GameDescription.SpriteData sprite: gameDescription.getSpriteData()) {
             // check interaction with all the sprites
             // Check whether the interaction happens with the goal => the sprite is killed but he wins the game!
-
-
             if (sprite.isAvatar) {
                 avatarType = sprite.type;
                 // If the avatar has interaction with itself (?) to not check it twice (NECESSARY?)
@@ -159,19 +159,27 @@ public class StoreToCsv {
                     }
                     if (sprite.isNPC) {
                         typesNPCList.add(sprite.type);
+                        namesNPCList.add(sprite.name);
                     } else if (sprite.isResource) {
                         resources += 1;
                     } else if (sprite.isPortal) {
                         portals += 1;
                     } else if (sprite.isStatic) {
                         typesImmovableList.add(sprite.type);
+                        namesImmovableList.add(sprite.name);
+                    }else{
+                        typesPassiveList.add(sprite.type);
+                        namesPassiveList.add(sprite.name);
                     }
                 }
             }
         }
         typesNPC = listToString(typesNPCList, " ");
-        typesImmovable= listToString(typesImmovableList, " ");
+        namesNPC = listToString(namesNPCList, " ");
+        typesImmovable = listToString(typesImmovableList, " ");
+        namesImmovable = listToString(namesImmovableList, " ");
         typesPassive = listToString(typesPassiveList, " ");
+        namesPassive = listToString(namesPassiveList, " ");
         interactionsWithAvatarTypes = listToString(interactionWithAvatar, " ");
         nResources = String.valueOf(resources);
         nPortals = String.valueOf(portals);
@@ -205,7 +213,7 @@ public class StoreToCsv {
     }
 
     // Information available to the agent
-    public static void storeStateObservationData(StateObservation so)throws NullPointerException{
+    public static void storeStateObservationData(StateObservation so){
 
         blockSize = String.valueOf(so.getBlockSize());
         worldWidth = String.valueOf(so.getWorldDimension().getWidth());
@@ -213,17 +221,21 @@ public class StoreToCsv {
         avatarX = String.valueOf(so.getAvatarPosition().x);
         avatarY = String.valueOf(so.getAvatarPosition().y);
 
-        // Might be null :')
+        String[] immovableNamesAmounts = storeFromObservation(so.getImmovablePositions());
+        nImmovableNames = immovableNamesAmounts[0];
+        nImmovableAmount=immovableNamesAmounts[1];
 
-        nImmovableType = String.valueOf(so.getImmovablePositions().length);
-        nGameResources = String.valueOf(so.getResourcesPositions().length);
-        nAvatarResources = String.valueOf(so.getAvatarResources());
-        nNPC = String.valueOf(so.getNPCPositions().length);
-        nImmovableType = String.valueOf(so.getImmovablePositions().length);
-        // Those are the types not the positions => should go inside to get the same number type or category
-        System.out.println("StoreToCSV line 232 " + so.getImmovablePositions().length);
-        nMovableType = String.valueOf(so.getMovablePositions().length);
-        nPortalPositions = String.valueOf(so.getPortalsPositions().length);
+        String[] movableNamesAmounts = storeFromObservation(so.getMovablePositions());
+        nMovableNames = movableNamesAmounts[0];
+        nMovableAmount = movableNamesAmounts[1];
+
+        String[] resourcesNamesAmounts = storeFromObservation(so.getResourcesPositions());
+        nResourcesNames = resourcesNamesAmounts[0];
+        nResourcesAmount = resourcesNamesAmounts[1];
+
+        String[] portalsNamesAmounts = storeFromObservation(so.getPortalsPositions());
+        nPortalsNames = portalsNamesAmounts[0];
+        nPortalsAmount = portalsNamesAmounts[1];
 
         // Check the actions the agent can do
         ArrayList<Types.ACTIONS> avatarActionsList = so.getAvailableActions();
@@ -273,7 +285,25 @@ public class StoreToCsv {
 
     }
 
+    // From the Immovables, Movables, Resources and Portals the way to store the names and the corresponding amounts
+    public static String[] storeFromObservation(ArrayList<Observation>[] observations){
+        if(observations==null) observations = new ArrayList[0];
+        List<String> spriteNames = new ArrayList<>();
+        List<String> spritesAmount = new ArrayList<>();
+        for(ArrayList<Observation> observation: observations){
+            int iTypeSprite = observation.get(0).itype;
+            spriteNames.add(VGDLRegistry.GetInstance().getRegisteredSpriteKey(iTypeSprite));
+            spritesAmount.add(String.valueOf(observation.size()));
+        }
+        String[] spriteNamesAmounts = {listToString(spriteNames, " "), listToString(spritesAmount, " ")};
+        return spriteNamesAmounts;
+    }
+
+
+
+
     public static String listToString(List<String> list, String delimiter){
+        if(list == null) list = new ArrayList<>();
         StringBuilder s = new StringBuilder("[");
         for(String el:list){
             s.append(el).append(delimiter);
@@ -281,10 +311,10 @@ public class StoreToCsv {
 
         String listAsString = s.toString();
         // remove last comma
-        if(listAsString.length()>0){
+        if(listAsString.length()>1){
             listAsString = listAsString.substring(0, listAsString.length()-1);
-            listAsString = listAsString + "]";
         }
+        listAsString = listAsString + "]";
         return listAsString;
     }
 
@@ -305,7 +335,6 @@ public class StoreToCsv {
             }
         }
         else return Double.NEGATIVE_INFINITY;
-
     }
 
     public static String getFromStringAsDouble(String extractFrom, String variableName){
@@ -331,7 +360,7 @@ public class StoreToCsv {
         }
         return values;
     }
-    
+
 
     //public static String getLengthAsString(ArrayList<Observation>[] observations){
     //    if(observations == null) return String.valueOf(0);
