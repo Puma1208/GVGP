@@ -51,13 +51,13 @@ public class StoreToCsv {
     static String terminationLoseSprites;
 
 
-    // Level description Data
-    // Ration of how sparse or how filled the game is
-
     // State Observation Data
     static String blockSize;
     static String worldWidth;
     static String worldHeight;
+    static String normalizedWidth;
+    static String normalizedHeigth;
+
     static String avatarX;
     static String avatarY;
     static String nImmovableNames; // The type of the immovable object
@@ -218,6 +218,9 @@ public class StoreToCsv {
         blockSize = String.valueOf(so.getBlockSize());
         worldWidth = String.valueOf(so.getWorldDimension().getWidth());
         worldHeight = String.valueOf(so.getWorldDimension().getHeight());
+        normalizedWidth = String.valueOf(so.getWorldDimension().getWidth()/so.getBlockSize());
+        normalizedHeigth = String.valueOf(so.getWorldDimension().getHeight()/so.getBlockSize());
+
         avatarX = String.valueOf(so.getAvatarPosition().x);
         avatarY = String.valueOf(so.getAvatarPosition().y);
 
@@ -300,8 +303,6 @@ public class StoreToCsv {
     }
 
 
-
-
     public static String listToString(List<String> list, String delimiter){
         if(list == null) list = new ArrayList<>();
         StringBuilder s = new StringBuilder("[");
@@ -360,15 +361,4 @@ public class StoreToCsv {
         }
         return values;
     }
-
-
-    //public static String getLengthAsString(ArrayList<Observation>[] observations){
-    //    if(observations == null) return String.valueOf(0);
-    //    else
-    //        observations
-    //        for(Observation observation: observations){
-    //            // CHECK AGAIN WEHTHER THE INDEPENDENT ELEMENTS ARE TYPES ETC
-    //        }
-    //
-    //}
 }
