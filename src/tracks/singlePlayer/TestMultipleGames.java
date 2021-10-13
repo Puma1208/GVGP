@@ -16,7 +16,7 @@ public class TestMultipleGames {
 
         boolean visuals = false;
         int seed = new Random().nextInt();
-        int gameIdx = 74;
+        int gameIdx = 30;
         int levelIdx = 3;
         String gameName = games[gameIdx][1];
         String game = games[gameIdx][0];
