@@ -27,10 +27,11 @@ public class TestMultipleGames {
         System.out.println("Games[1] = " + games[gameIdx][1]);
         StoreToCsv.storeGameDescriptionData(game);
         // Store level description
+        double[] results = ArcadeMachine.runOneGame(game, level1, true, MaastCTS, recordActionsFile, seed, 0);
+        for(double d: results){
+            System.out.println("Results = " + d);
 
-
-        ArcadeMachine.runOneGame(game, level1, true, MaastCTS, recordActionsFile, seed, 0);
-
+        }
 
         // For running all games
         /*int[] levels = IntStream.range(0, 4).toArray();
