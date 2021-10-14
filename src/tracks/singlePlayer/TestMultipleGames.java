@@ -16,8 +16,8 @@ public class TestMultipleGames {
 
         boolean visuals = false;
         int seed = new Random().nextInt();
-        int gameIdx = 54;
-        int levelIdx = 3;
+        int gameIdx = 74;
+        int levelIdx = 2;
         String gameName = games[gameIdx][1];
         String game = games[gameIdx][0];
         String level1 = game.replace(gameName, gameName + "_lvl" + levelIdx);
@@ -25,13 +25,16 @@ public class TestMultipleGames {
         String recordActionsFile = null;
         System.out.println("Games[0] = " + games[gameIdx][0]);
         System.out.println("Games[1] = " + games[gameIdx][1]);
+        StoreToCsv.storeGameId(game, gameName, levelIdx);
         StoreToCsv.storeGameDescriptionData(game);
-        // Store level description
-        double[] results = ArcadeMachine.runOneGame(game, level1, true, MaastCTS, recordActionsFile, seed, 0);
-        for(double d: results){
-            System.out.println("Results = " + d);
-
+        for(int i=0; i<5;i++){
+            // Store level description
+            double[] results = ArcadeMachine.runOneGame(game, level1, false, MaastCTS, recordActionsFile, seed, 0);
+            StoreToCsv.storeResults(results);
+            StoreToCsv.storeOneGameString();
         }
+
+        StoreToCsv.closeCSV();
 
         // For running all games
         /*int[] levels = IntStream.range(0, 4).toArray();

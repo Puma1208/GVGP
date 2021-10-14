@@ -23,25 +23,20 @@ import java.util.stream.Collectors;
 
 public class StoreToCsv {
 
-    // Store one line as all information of the game
-    final static String[] firstLine = {"gamePath", "gameName", "gameLevel",
-    "avatarType", "nResources", "nPortals", "typesNPC", "namesNPC", "typesImmovable", "namesImmovable", "typesPassive", "namesPassive", "interactionsWithAvatarTypes",
-    "terminationWinType", "terminationWinLimit", "terminationWinSprites", "terminationLoseType", "terminationLoseLimit", "terminationLoseSprites",
-
-    "blockSize", "worldWidth", "worldHeight", "normalzedWidth", "normalizedHeight", "avatarX", "avatarY",
-    "nImmovableNames", "nImmovableAmount", "nMovableNames", "nMovableAmount", "nResourcesNames", "nResourcesAmount", "nPortalsNames",
-    "nPortalsAmount", "avatarActions",
-
-    "victory", "score", "timestep"
-    };
+    private static PrintWriter writer;
+    public static String csvTitle;
     final static String csvFirstLine = firstLineCsv();
+    private static StringBuilder agentGames;
+    private static String oneGameData;
+    // Store one line as all information of the game
+    public static String[] firstLine;
 
-    // When analyzing data, don't forget to get the number of NPCs, etc.
+    // Game ID
     static String gamePath;
     static String gameName;
     static int gameLevel;
 
-    // Agent information (parameters, boolean, ...) => can be the title of the CSV to save time/space since changed only later
+    // Agent information
     private static String selectionStrategy; // ProgressiveHistory or OlUctSelection
     private static String c; // double
     private static String w; // double
@@ -64,9 +59,6 @@ public class StoreToCsv {
 
     // Game Description data
     static String avatarType;
-    static int nResources;
-    static int nPortals;
-
     // Lists
     static String typesNPC;
     static String namesNPC;
@@ -74,6 +66,10 @@ public class StoreToCsv {
     static String namesImmovable;
     static String typesPassive;
     static String namesPassive;
+    static String typesPortals;
+    static String namesPortals;
+    static String typesResources;
+    static String namesResources;
     static String interactionsWithAvatarTypes;
 
     static String terminationWinType;
@@ -83,7 +79,6 @@ public class StoreToCsv {
     static String terminationLoseType;
     static String terminationLoseLimit;
     static String terminationLoseSprites;
-
 
     // State Observation Data
     static int blockSize;
@@ -107,9 +102,34 @@ public class StoreToCsv {
     // Results
     static double victory;
     static double score;
-    static double timestep;
+    static double timeStep;
+
+    public static PrintWriter getCsvWriter(){  return writer;  }
+
+    // Sets the title of the game as the agent's parameters
+    public static void titleCSV(){
+        StringBuilder title = new StringBuilder();
+        title.append(selectionStrategy + ", " + c + ", " + w + ", ");
+        title.append(playoutStrategy+", "+maxPlayoutDepth+", "+epsilon+", "+minNGramVisitCount+", "+maxNGramSize+", ");
+        title.append(moveSelectionStrategy+", "+playoutEvaluation+", ");
+        title.append(booleanInitBreadthFirst+", "+booleanNoveltyBasedPrunning+", "+booleanExploreLosses+", "+booleanKnowledgeBasedEval+", "+booleanTreeReuse + ", ");
+        title.append(treeReuseGamma+", "+maxNumSafetyChecks+", ");
+        title.append(booleanAlwaysKB+", "+booleanNoTreeReeuseBFTI);
+        csvTitle = title.toString();
+    }
 
     public static String firstLineCsv(){
+        firstLine = new String[]{"gamePath", "gameName", "gameLevel",
+                "avatarType", "typesNPC", "namesNPC", "typesImmovable", "namesImmovable", "typesPassive", "namesPassive",
+                "typesPortals", "namesPortals", "typesResources", "namesResources","interactionsWithAvatarTypes",
+                "terminationWinType", "terminationWinLimit", "terminationWinSprites", "terminationLoseType", "terminationLoseLimit", "terminationLoseSprites",
+
+                "blockSize", "worldWidth", "worldHeight", "normalzedWidth", "normalizedHeight", "avatarX", "avatarY",
+                "nImmovableNames", "nImmovableAmount", "nMovableNames", "nMovableAmount", "nResourcesNames", "nResourcesAmount", "nPortalsNames",
+                "nPortalsAmount", "avatarActions",
+
+                "victory", "score", "timeStep"
+        };
         StringBuilder sb = new StringBuilder("");
         for(String columnTitle: firstLine){
             sb.append(columnTitle + ", ");
@@ -119,56 +139,85 @@ public class StoreToCsv {
         return columnsTitle;
     }
 
-    // Sets the title of the game as the agent's parameters
-    public static void titleCSV(){
-        StringBuilder title = new StringBuilder();
-        title.append(selectionStrategy + ", " + c + ", " + w + ", ");
-        title.append(playoutStrategy+", "+maxPlayoutDepth+", "+epsilon+", "+minNGramVisitCount+", "+maxNGramSize+", ");
-        title.append(moveSelectionStrategy+", "+playoutEvaluation+", ");
-        title.append(booleanInitBreadthFirst+", "+booleanNoveltyBasedPrunning+", "+booleanExploreLosses+", "+booleanKnowledgeBasedEval+", "+booleanTreeReuse);
-        title.append(treeReuseGamma+", "+maxNumSafetyChecks+", ");
-        title.append(booleanAlwaysKB+", "+booleanNoTreeReeuseBFTI);
-    }
-
-    // First column => Game name and the Second the level
-    // Game Description data
-    // State Observation data
-    // Last the results
-    public void gameDataString(){
-        StringBuilder sb = new StringBuilder("");
-        sb.append(gamePath + ", " + gameName + ", " + gameLevel+", ");
-        sb.append(avatarType+", "+nResources+", "+nPortals+", "+typesNPC+", "+namesNPC+", "+typesImmovable+", "+namesImmovable+", "+typesPassive+", "+namesPassive+", "+interactionsWithAvatarTypes+", "+
-                terminationWinType+", "+terminationWinLimit+", "+terminationWinSprites+", "+terminationLoseType+", "+terminationLoseLimit+", "+terminationLoseSprites+", ");
-        sb.append(blockSize+", "+worldWidth+", "+worldHeight+", "+normalizedWidth+", "+normalizedHeight+", "+avatarX+", "+avatarY+", "+
-                nImmovableNames+", "+nImmovableAmount+", "+nMovableNames+", "+nMovableAmount+", "+nResourcesNames+", "+nResourcesAmount+", "+
-                nPortalsNames+", "+nPortalsAmount+", "+avatarActions+", ");
-        sb.append(victory+", "+score+", "+timestep);
-    }
-
     public static void initCSV(){
-        try (PrintWriter writer = new PrintWriter(new File("test.csv"))) {
-
-            StringBuilder sb = new StringBuilder();
-
+        try {
+            writer = new PrintWriter(new File(csvTitle+".csv"));
+            agentGames = new StringBuilder();
+            agentGames.append(csvFirstLine);
+            agentGames.append("\n");
+            oneGameData = new String();
         } catch (FileNotFoundException e) {
             System.out.println(e.getMessage());
         }
     }
-    public static void storeGameToCsv(){
-        // Store for one game played with the Game Description, Level Description, Agent Information and outcome
-        // reset all information
-        // Close the procedure when all information of all games are stored
-
-        // In the right order perform the operation => when each variables should be stored with some specific methods
+    public static void closeCSV(){
+        writer.write(agentGames.toString());
+        writer.close();
     }
 
-    public static void gameId(String path, String name, int level){
+    public static void storeOneGameString(){
+        StringBuilder oneGame = new StringBuilder("");
+        oneGame.append(gamePath + ", " + gameName + ", " + gameLevel+", ");
+        oneGame.append(avatarType+", "+typesNPC+", "+namesNPC+", "+typesImmovable+", "+namesImmovable+", "+typesPassive+", "+namesPassive+", "+
+                typesPortals+", "+namesPortals+", "+typesResources+", "+namesResources+", "+interactionsWithAvatarTypes+", "+
+                terminationWinType+", "+terminationWinLimit+", "+terminationWinSprites+", "+terminationLoseType+", "+terminationLoseLimit+", "+terminationLoseSprites+", ");
+        oneGame.append(blockSize+", "+worldWidth+", "+worldHeight+", "+normalizedWidth+", "+normalizedHeight+", "+avatarX+", "+avatarY+", "+
+                nImmovableNames+", "+nImmovableAmount+", "+nMovableNames+", "+nMovableAmount+", "+nResourcesNames+", "+nResourcesAmount+", "+
+                nPortalsNames+", "+nPortalsAmount+", "+avatarActions+", ");
+        oneGame.append(victory+", "+score+", "+timeStep);
+        oneGameData = oneGame.toString();
+        agentGames.append(oneGameData);
+        agentGames.append("\n");
+        oneGameData = new String();
+    }
+
+    public static void storeAgentData(ISelectionStrategy selectStrategy, IPlayoutStrategy playStrategy,
+                                      IMoveSelectionStrategy moveSelectStrategy, IPlayoutEvaluation playoutEval,
+                                      boolean initBreadthFirst, boolean noveltyBasedPruning, boolean exploreLosses,
+                                      boolean knowledgeBasedEval, boolean treeReuse,
+                                      double treeReuseGammaParam, int maxNumSafetyChecksParam, boolean alwaysKB, boolean noTreeReuseBFTI){
+
+        selectionStrategy = selectStrategy.getName();
+        List<String> paramsNameSelectionStrategy = new ArrayList<>();
+        paramsNameSelectionStrategy.add("c"); paramsNameSelectionStrategy.add("w");
+        List<String> parametersSelectionStrategy = getFromConfigDataString(selectStrategy.getConfigDataString(), paramsNameSelectionStrategy);
+        c = parametersSelectionStrategy.get(paramsNameSelectionStrategy.indexOf("c"));
+        w = parametersSelectionStrategy.get(paramsNameSelectionStrategy.indexOf("w"));
+
+        playoutStrategy = playStrategy.getName();
+        List<String> paramsNamePlayoutStrategy = new ArrayList<>();
+        paramsNamePlayoutStrategy.add("maxPlayoutDepth"); paramsNamePlayoutStrategy.add("epsilon");
+        paramsNamePlayoutStrategy.add("n"); paramsNamePlayoutStrategy.add("k");
+        List<String> paramsPlayoutStrategy = getFromConfigDataString(playStrategy.getConfigDataString(), paramsNamePlayoutStrategy);
+        maxPlayoutDepth = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("maxPlayoutDepth"));
+        epsilon = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("epsilon"));
+        maxNGramSize = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("n"));
+        minNGramVisitCount = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("k"));
+
+        moveSelectionStrategy = moveSelectStrategy.getName();
+        playoutEvaluation = playoutEval.getName();
+
+        booleanInitBreadthFirst = String.valueOf(initBreadthFirst);
+        booleanNoveltyBasedPrunning = String.valueOf(noveltyBasedPruning);
+        booleanExploreLosses = String.valueOf(exploreLosses);
+        booleanKnowledgeBasedEval = String.valueOf(knowledgeBasedEval);
+        booleanTreeReuse = String.valueOf(treeReuse);
+        booleanAlwaysKB = String.valueOf(alwaysKB);
+        booleanNoTreeReeuseBFTI = String.valueOf(noTreeReuseBFTI);
+
+        treeReuseGamma = String.valueOf(treeReuseGammaParam);
+        maxNumSafetyChecks = String.valueOf(maxNumSafetyChecksParam);
+        titleCSV();
+    }
+
+    public static void storeGameId(String path, String name, int level){
         gamePath = path;
         gameName = name;
         gameLevel = level;
     }
+
     public static void storeGameDescriptionData(String game){
-        VGDLFactory.GetInstance().init(); // This always first thing to do.
+        VGDLFactory.GetInstance().init();
         VGDLRegistry.GetInstance().init();
         Game gameDescription = new VGDLParser().parseGame(game);
 
@@ -181,21 +230,25 @@ public class StoreToCsv {
         ArrayList<String> namesImmovableList = new ArrayList<>();
         ArrayList<String> typesPassiveList = new ArrayList<>();
         ArrayList<String> namesPassiveList = new ArrayList<>();
+        ArrayList<String> typesPortalsList = new ArrayList<>();
+        ArrayList<String> namesPortalsList = new ArrayList<>();
+        ArrayList<String> typesResourcesList = new ArrayList<>();
+        ArrayList<String> namesResourcesList = new ArrayList<>();
+
         int resources = 0; int portals = 0;
 
 
         ArrayList<String> interactionWithAvatar = new ArrayList<>();
         for(GameDescription.SpriteData sprite: gameDescription.getSpriteData()) {
-            // check interaction with all the sprites
-            // Check whether the interaction happens with the goal => the sprite is killed but he wins the game!
             if (sprite.isAvatar) {
                 avatarType = sprite.type;
-                // If the avatar has interaction with itself (?) to not check it twice (NECESSARY?)
                 if (gameDescription.getInteractionData(avatarIndex, avatarIndex) != null) {
                     for (GameDescription.InteractionData interaction : gameDescription.getInteractionData(avatarIndex, avatarIndex)) {
                         interactionWithAvatar.add(interaction.type);
                     }
-                } else {
+                }
+            }
+                else {
                     // Interaction Data
                     // Interactions of the Avatar and other possible sprite(s)
                     int typeSprite = VGDLRegistry.GetInstance().getRegisteredSpriteValue(sprite.name);
@@ -213,9 +266,11 @@ public class StoreToCsv {
                         typesNPCList.add(sprite.type);
                         namesNPCList.add(sprite.name);
                     } else if (sprite.isResource) {
-                        resources += 1;
+                        typesResourcesList.add(sprite.type);
+                        namesResourcesList.add(sprite.name);
                     } else if (sprite.isPortal) {
-                        portals += 1;
+                        typesPortalsList.add(sprite.type);
+                        namesPortalsList.add(sprite.name);
                     } else if (sprite.isStatic) {
                         typesImmovableList.add(sprite.type);
                         namesImmovableList.add(sprite.name);
@@ -224,7 +279,7 @@ public class StoreToCsv {
                         namesPassiveList.add(sprite.name);
                     }
                 }
-            }
+
         }
         typesNPC = listToString(typesNPCList, " ");
         namesNPC = listToString(namesNPCList, " ");
@@ -232,9 +287,12 @@ public class StoreToCsv {
         namesImmovable = listToString(namesImmovableList, " ");
         typesPassive = listToString(typesPassiveList, " ");
         namesPassive = listToString(namesPassiveList, " ");
+        typesPortals = listToString(typesPortalsList, " ");
+        namesPortals = listToString(namesPortalsList, " ");
+        typesResources = listToString(typesResourcesList, " ");
+        namesResources = listToString(namesResourcesList, " ");
+
         interactionsWithAvatarTypes = listToString(interactionWithAvatar, " ");
-        nResources = resources;
-        nPortals = portals;
 
         // Termination Data
         ArrayList<String> winTerminationType = new ArrayList<>();
@@ -244,7 +302,7 @@ public class StoreToCsv {
         ArrayList<String> loseTerminationLimit = new ArrayList<>();
         ArrayList<String> loseTerminationSprites = new ArrayList<>();
         for(GameDescription.TerminationData termination: gameDescription.getTerminationData()){
-            if(termination.win.toLowerCase()=="true"){
+            if(termination.win.equals("True")){
                 winTerminationType.add(termination.type);
                 winTerminationLimit.add(String.valueOf(termination.limit));
                 winTerminationSprites.add(StoreToCsv.listToString(termination.sprites, "-"));
@@ -300,43 +358,10 @@ public class StoreToCsv {
         avatarActions = listToString(avatarActionsStrings, " ");
     }
 
-    public void storeAgentData(ISelectionStrategy selectionStrategy, IPlayoutStrategy playoutStrategy,
-                               IMoveSelectionStrategy moveSelectionStrategy, IPlayoutEvaluation playoutEval,
-                               boolean initBreadthFirst, boolean noveltyBasedPruning, boolean exploreLosses,
-                               boolean knowledgeBasedEval, boolean treeReuse,
-                               double treeReuseGamma, int maxNumSafetyChecks, boolean alwaysKB, boolean noTreeReuseBFTI){
-
-        this.selectionStrategy = selectionStrategy.getName();
-        List<String> paramsNameSelectionStrategy = new ArrayList<>();
-        paramsNameSelectionStrategy.add("c"); paramsNameSelectionStrategy.add("w");
-        List<String> parametersSelectionStrategy = getFromConfigDataString(selectionStrategy.getConfigDataString(), paramsNameSelectionStrategy);
-        this.c = parametersSelectionStrategy.get(paramsNameSelectionStrategy.indexOf("c"));
-        this.w = parametersSelectionStrategy.get(paramsNameSelectionStrategy.indexOf("w"));
-
-        this.playoutStrategy = playoutStrategy.getName();
-        List<String> paramsNamePlayoutStrategy = new ArrayList<>();
-        paramsNamePlayoutStrategy.add("maxPlayoutDepth"); paramsNamePlayoutStrategy.add("epsilon");
-        paramsNamePlayoutStrategy.add("maxNGramSize"); paramsNamePlayoutStrategy.add("minNGramVisitCount");
-        List<String> paramsPlayoutStrategy = getFromConfigDataString(playoutStrategy.getConfigDataString(), paramsNamePlayoutStrategy);
-        this.maxPlayoutDepth = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("maxPlayoutDepth"));
-        this.epsilon = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("epsilon"));
-        this.maxNGramSize = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("maxNGramSize"));
-        this.minNGramVisitCount = paramsPlayoutStrategy.get(paramsNamePlayoutStrategy.indexOf("minNGramVisitCount"));
-
-        this.moveSelectionStrategy = moveSelectionStrategy.getName();
-        this.playoutEvaluation = playoutEval.getName();
-
-        this.booleanInitBreadthFirst = String.valueOf(initBreadthFirst);
-        this.booleanNoveltyBasedPrunning = String.valueOf(noveltyBasedPruning);
-        this.booleanExploreLosses = String.valueOf(exploreLosses);
-        this.booleanKnowledgeBasedEval = String.valueOf(knowledgeBasedEval);
-        this.booleanTreeReuse = String.valueOf(treeReuse);
-        this.booleanAlwaysKB = String.valueOf(alwaysKB);
-        this.booleanNoTreeReeuseBFTI = String.valueOf(noTreeReuseBFTI);
-
-        this.treeReuseGamma = String.valueOf(treeReuseGamma);
-        this.maxNumSafetyChecks = String.valueOf(maxNumSafetyChecks);
-
+    public static void storeResults(double[] results){
+        victory=results[0];
+        score=results[1];
+        timeStep=results[2];
     }
 
     // From the Immovables, Movables, Resources and Portals the way to store the names and the corresponding amounts
@@ -351,6 +376,14 @@ public class StoreToCsv {
         }
         String[] spriteNamesAmounts = {listToString(spriteNames, " "), listToString(spritesAmount, " ")};
         return spriteNamesAmounts;
+    }
+
+    public static List<String> getFromConfigDataString(String extractFrom, List<String> strings){
+        List<String> values = new ArrayList<>();
+        for(String s: strings){
+            values.add(getFromStringAsDouble(extractFrom, s));
+        }
+        return values;
     }
 
 
@@ -370,25 +403,6 @@ public class StoreToCsv {
         return listAsString;
     }
 
-    /**
-        @param extractFrom a string containing the name of variables and the corresponding values
-        @param valueToExtract a string corresponding the variable of which we want to get the value of
-        @return the double value of the variable contained in the string extractFrom
-     */
-    public static double getFromString(String extractFrom, String valueToExtract){
-        if(extractFrom.contains(valueToExtract)){
-            int intString = extractFrom.indexOf(valueToExtract);
-            int equalIndex = extractFrom.indexOf('=', intString);
-            int nextComma = extractFrom.indexOf(", ", equalIndex);
-            if(intString != -1 && equalIndex != -1 && nextComma!=-1){
-                return Double.parseDouble(extractFrom.substring(equalIndex+1, nextComma));
-            }else{
-                return Double.parseDouble(extractFrom.substring(equalIndex+1));
-            }
-        }
-        else return Double.NEGATIVE_INFINITY;
-    }
-
     public static String getFromStringAsDouble(String extractFrom, String variableName){
         if(extractFrom.contains(variableName)){
             int intString = extractFrom.indexOf(variableName);
@@ -401,15 +415,5 @@ public class StoreToCsv {
             }
         }
         else return "null";
-    }
-
-
-    public static List<String> getFromConfigDataString(String extractFrom, List<String> strings){
-        System.out.println("String: " + extractFrom);
-        List<String> values = new ArrayList<>();
-        for(String s: strings){
-            values.add(getFromStringAsDouble(extractFrom, s));
-        }
-        return values;
     }
 }

@@ -16,6 +16,7 @@ import core.game.StateObservation;
 import core.player.AbstractPlayer;
 import ontology.Types.ACTIONS;
 import tools.ElapsedCpuTimer;
+import tracks.StoreToCsv;
 
 public class Agent extends AbstractPlayer {
 	public static IController controller;
@@ -31,6 +32,7 @@ public class Agent extends AbstractPlayer {
 		controller = new MctsController(new ProgressiveHistory(0.6, 1.0), new NstPlayout(10, 0.5, 7.0, 3), 
 				new MaxAvgScore(), new GvgAiEvaluation(), true, true, true, true, true, 0.6, 3, true, false);
 		controller.init(so, elapsedTimer);
+		StoreToCsv.storeStateObservationData(so);
 	}
 
 	public Agent(StateObservation so, ElapsedCpuTimer elapsedTimer,

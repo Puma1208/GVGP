@@ -21,6 +21,7 @@ import core.game.StateObservation;
 import ontology.Types.ACTIONS;
 import ontology.Types.WINNER;
 import tools.ElapsedCpuTimer;
+import tracks.StoreToCsv;
 
 public class MctsController implements IController {
 	
@@ -171,6 +172,13 @@ public class MctsController implements IController {
 		else{
 			actionStatistics = null;
 			actionNGramStatistics = null;
+		}
+		if(StoreToCsv.getCsvWriter()==null) {
+			StoreToCsv.storeAgentData(selectionStrategy, playoutStrategy, moveSelectionStrategy, playoutEval,
+					initBreadthFirst, noveltyBasedPruning, exploreLosses,
+					knowledgeBasedEval, treeReuse,
+					treeReuseGamma, maxNumSafetyChecks, alwaysKB, noTreeReuseBFTI);
+			StoreToCsv.initCSV();
 		}
 	}
 
@@ -892,4 +900,5 @@ public class MctsController implements IController {
 			//MctsVisualizer.generateGraphFile(((MctsController)Agent.controller).root);
 		}
 	}
+
 }
