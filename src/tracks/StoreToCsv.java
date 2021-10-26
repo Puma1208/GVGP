@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 
 public class StoreToCsv {
 
+    private static File gameFile;
     private static PrintWriter writer;
     public static String csvTitle;
     final static String csvFirstLine = firstLineCsv();
@@ -104,11 +105,17 @@ public class StoreToCsv {
     static double score;
     static double timeStep;
 
+    // Boolean to reset the StateObservation for each level
+    public static boolean agentDataNull = true;
+    public static boolean resetStateObservation = true;
+
     public static PrintWriter getCsvWriter(){  return writer;  }
+    public static void setCsvWriterNull(){  writer = null;  }
 
     // Sets the title of the game as the agent's parameters
     public static void titleCSV(){
         StringBuilder title = new StringBuilder();
+        title.append(gameName + ", ");
         title.append(selectionStrategy + ", " + c + ", " + w + ", ");
         title.append(playoutStrategy+", "+maxPlayoutDepth+", "+epsilon+", "+minNGramVisitCount+", "+maxNGramSize+", ");
         title.append(moveSelectionStrategy+", "+playoutEvaluation+", ");
@@ -141,7 +148,9 @@ public class StoreToCsv {
 
     public static void initCSV(){
         try {
-            writer = new PrintWriter(new File(csvTitle+".csv"));
+            titleCSV();
+            gameFile = new File("/home/margarita/IdeaProjects/GVGP/Agent9/"+csvTitle+".csv");
+            writer = new PrintWriter(gameFile);
             agentGames = new StringBuilder();
             agentGames.append(csvFirstLine);
             agentGames.append("\n");
@@ -153,6 +162,9 @@ public class StoreToCsv {
     public static void closeCSV(){
         writer.write(agentGames.toString());
         writer.close();
+        writer = null;
+        System.out.println("THe writer is null? " + writer);
+
     }
 
     public static void storeOneGameString(){
@@ -168,6 +180,7 @@ public class StoreToCsv {
         oneGameData = oneGame.toString();
         agentGames.append(oneGameData);
         agentGames.append("\n");
+        System.out.println("Game string " + oneGameData);
         oneGameData = new String();
     }
 
@@ -207,7 +220,7 @@ public class StoreToCsv {
 
         treeReuseGamma = String.valueOf(treeReuseGammaParam);
         maxNumSafetyChecks = String.valueOf(maxNumSafetyChecksParam);
-        titleCSV();
+//        titleCSV();
     }
 
     public static void storeGameId(String path, String name, int level){
@@ -234,9 +247,6 @@ public class StoreToCsv {
         ArrayList<String> namesPortalsList = new ArrayList<>();
         ArrayList<String> typesResourcesList = new ArrayList<>();
         ArrayList<String> namesResourcesList = new ArrayList<>();
-
-        int resources = 0; int portals = 0;
-
 
         ArrayList<String> interactionWithAvatar = new ArrayList<>();
         for(GameDescription.SpriteData sprite: gameDescription.getSpriteData()) {
@@ -302,24 +312,26 @@ public class StoreToCsv {
         ArrayList<String> loseTerminationLimit = new ArrayList<>();
         ArrayList<String> loseTerminationSprites = new ArrayList<>();
         for(GameDescription.TerminationData termination: gameDescription.getTerminationData()){
-            if(termination.win.equals("True")){
-                winTerminationType.add(termination.type);
-                winTerminationLimit.add(String.valueOf(termination.limit));
-                winTerminationSprites.add(StoreToCsv.listToString(termination.sprites, "-"));
-            }else{
-                loseTerminationType.add(termination.type);
-                loseTerminationLimit.add(String.valueOf(termination.limit));
-                loseTerminationSprites.add(StoreToCsv.listToString(termination.sprites, "-"));
+//            System.out.println("Termination " + termination.win);
+            if(termination.win != null){
+                if(termination.win.equals("True")){
+                    winTerminationType.add(termination.type);
+                    winTerminationLimit.add(String.valueOf(termination.limit));
+                    winTerminationSprites.add(StoreToCsv.listToString(termination.sprites, "-"));
+                }else{
+                    loseTerminationType.add(termination.type);
+                    loseTerminationLimit.add(String.valueOf(termination.limit));
+                    loseTerminationSprites.add(StoreToCsv.listToString(termination.sprites, "-"));
+                }
             }
-        }
 
+        }
         terminationWinType = listToString(winTerminationType, " ");
         terminationWinLimit = listToString(winTerminationLimit, " ");
         terminationWinSprites = listToString(winTerminationSprites, " ");
         terminationLoseType = listToString(loseTerminationType, " ");
         terminationLoseLimit = listToString(loseTerminationLimit, " ");
         terminationLoseSprites = listToString(loseTerminationSprites, " ");
-
     }
 
     // Information available to the agent
@@ -385,7 +397,6 @@ public class StoreToCsv {
         }
         return values;
     }
-
 
     public static String listToString(List<String> list, String delimiter){
         if(list == null) list = new ArrayList<>();

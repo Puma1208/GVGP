@@ -14,55 +14,43 @@ public class TestMultipleGames {
 
         String MaastCTS = "MaastCTS2.Agent";
 
-        boolean visuals = false;
-        int seed = new Random().nextInt();
-        int gameIdx = 74;
-        int levelIdx = 2;
-        String gameName = games[gameIdx][1];
-        String game = games[gameIdx][0];
-        String level1 = game.replace(gameName, gameName + "_lvl" + levelIdx);
-
+//
         String recordActionsFile = null;
-        System.out.println("Games[0] = " + games[gameIdx][0]);
-        System.out.println("Games[1] = " + games[gameIdx][1]);
-        StoreToCsv.storeGameId(game, gameName, levelIdx);
-        StoreToCsv.storeGameDescriptionData(game);
-        for(int i=0; i<5;i++){
-            // Store level description
-            double[] results = ArcadeMachine.runOneGame(game, level1, false, MaastCTS, recordActionsFile, seed, 0);
-            StoreToCsv.storeResults(results);
-            StoreToCsv.storeOneGameString();
-        }
+//        System.out.println("Games[0] = " + games[gameIdx][0]);
+//        System.out.println("Games[1] = " + games[gameIdx][1]);
 
-        StoreToCsv.closeCSV();
-
-        // For running all games
-        /*int[] levels = IntStream.range(0, 4).toArray();
-
-        for(String[] game: games){
-            // Store information about the game to the CSV file
-
-            for(int level : levels){
-                String gameName =  game[1];
-                String gamePath = game[0];
-                String level1 = gamePath.replace(gameName, gameName + "_lvl" + level);
-
-                String recordAction = null;
-
-                // Set to how many times the level should be played
-                // Store which level it is
-
-
-                ArcadeMachine.runOneGame(gamePath, level1, false, MaastCTS, recordAction, seed, 0);
-                VGDLParser parser = new VGDLParser();
-                Game gameDescription = parser.parseGame(game[0]);
-                for(GameDescription.SpriteData spriteData: gameDescription.getSpriteData()) {
-                    System.out.println(spriteData.type);
-                    System.out.println("Sprite data = " + spriteData.name + " and type " + spriteData.type);
-
+        for(int gameIdx=0; gameIdx<122;gameIdx++){
+            long oneGameStart = System.nanoTime();
+            long total = 0;
+            String gameName = games[gameIdx][1];
+            String game = games[gameIdx][0];
+            StoreToCsv.storeGameDescriptionData(game);
+            for(int levelIdx=0; levelIdx<5;levelIdx++){
+                StoreToCsv.storeGameId(game, gameName, levelIdx);
+                String level1 = game.replace(gameName, gameName + "_lvl" + levelIdx);
+                System.out.println("Playing game " + gameName + " level " + level1);
+                for(int i=0; i<5;i++){
+                    // Store level description
+                    long startGame = System.nanoTime();
+                    int seed = new Random().nextInt();
+                    double[] results = ArcadeMachine.runOneGame(game, level1, false, MaastCTS, recordActionsFile, seed, 0);
+                    StoreToCsv.storeResults(results);
+                    StoreToCsv.storeOneGameString();
+                    StoreToCsv.resetStateObservation = false;
+                    long endTime = System.nanoTime();
+                    total += (endTime-startGame);
+                    double seconds = (double)(endTime-startGame)/1_000_000_000.0;
+                    System.out.println("The game lasts "+ seconds);
                 }
+                StoreToCsv.resetStateObservation = true;
             }
-        }*/
+            long oneGameEnd = System.nanoTime();
+            double oneGameSeconds = (double)(oneGameEnd-oneGameStart)/1_000_000_000.0;
+            System.out.println("The game with all levels take " + (oneGameSeconds) + " so total " + ((double)(total)/1_000_000_000.0));
+            StoreToCsv.closeCSV();
+            StoreToCsv.setCsvWriterNull();
+
+        }
     }
 
 

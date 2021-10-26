@@ -9,8 +9,11 @@ import MaastCTS2.heuristics.states.IPlayoutEvaluation;
 import MaastCTS2.move_selection.IMoveSelectionStrategy;
 import MaastCTS2.move_selection.MaxAvgScore;
 import MaastCTS2.playout.IPlayoutStrategy;
+import MaastCTS2.playout.MastPlayout;
 import MaastCTS2.playout.NstPlayout;
+import MaastCTS2.playout.RandomPlayout;
 import MaastCTS2.selection.ISelectionStrategy;
+import MaastCTS2.selection.ol.OlUctSelection;
 import MaastCTS2.selection.ol.ProgressiveHistory;
 import core.game.StateObservation;
 import core.player.AbstractPlayer;
@@ -29,10 +32,12 @@ public class Agent extends AbstractPlayer {
 	 */
 	public Agent(StateObservation so, ElapsedCpuTimer elapsedTimer) {
 		MctsController.TIME_BUFFER_MILLISEC = 8;	// shorter time buffer because better hardware on official competition server
-		controller = new MctsController(new ProgressiveHistory(0.6, 1.0), new NstPlayout(10, 0.5, 7.0, 3), 
-				new MaxAvgScore(), new GvgAiEvaluation(), true, true, true, true, true, 0.6, 3, true, false);
+		controller = new MctsController(new ProgressiveHistory(0.6, 1.0), new NstPlayout(10, 0.5, 7.0, 3),
+				new MaxAvgScore(), new GvgAiEvaluation(), true, true, false, true, true, 0.6, 3, true, false);
 		controller.init(so, elapsedTimer);
-		StoreToCsv.storeStateObservationData(so);
+		if(StoreToCsv.resetStateObservation){
+			StoreToCsv.storeStateObservationData(so);
+		}
 	}
 
 	public Agent(StateObservation so, ElapsedCpuTimer elapsedTimer,

@@ -173,11 +173,14 @@ public class MctsController implements IController {
 			actionStatistics = null;
 			actionNGramStatistics = null;
 		}
-		if(StoreToCsv.getCsvWriter()==null) {
+		if(StoreToCsv.agentDataNull){
 			StoreToCsv.storeAgentData(selectionStrategy, playoutStrategy, moveSelectionStrategy, playoutEval,
 					initBreadthFirst, noveltyBasedPruning, exploreLosses,
 					knowledgeBasedEval, treeReuse,
 					treeReuseGamma, maxNumSafetyChecks, alwaysKB, noTreeReuseBFTI);
+			StoreToCsv.agentDataNull = false;
+		}
+		if(StoreToCsv.getCsvWriter()==null) {
 			StoreToCsv.initCSV();
 		}
 	}
