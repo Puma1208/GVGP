@@ -149,7 +149,7 @@ public class StoreToCsv {
     public static void initCSV(){
         try {
             titleCSV();
-            gameFile = new File("/home/margarita/IdeaProjects/GVGP/Agent9/"+csvTitle+".csv");
+            gameFile = new File("/home/margarita/IdeaProjects/GVGP/AgentTry/"+csvTitle+".csv");
             writer = new PrintWriter(gameFile);
             agentGames = new StringBuilder();
             agentGames.append(csvFirstLine);
@@ -163,8 +163,6 @@ public class StoreToCsv {
         writer.write(agentGames.toString());
         writer.close();
         writer = null;
-        System.out.println("THe writer is null? " + writer);
-
     }
 
     public static void storeOneGameString(){
@@ -180,7 +178,7 @@ public class StoreToCsv {
         oneGameData = oneGame.toString();
         agentGames.append(oneGameData);
         agentGames.append("\n");
-        System.out.println("Game string " + oneGameData);
+//        System.out.println("Game string " + oneGameData);
         oneGameData = new String();
     }
 

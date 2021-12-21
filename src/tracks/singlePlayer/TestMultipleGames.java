@@ -19,7 +19,7 @@ public class TestMultipleGames {
 //        System.out.println("Games[0] = " + games[gameIdx][0]);
 //        System.out.println("Games[1] = " + games[gameIdx][1]);
 
-        for(int gameIdx=0; gameIdx<122;gameIdx++){
+        for(int gameIdx=103; gameIdx<122;gameIdx++){
             long oneGameStart = System.nanoTime();
             long total = 0;
             String gameName = games[gameIdx][1];
