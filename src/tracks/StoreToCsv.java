@@ -23,6 +23,9 @@ import java.util.stream.Collectors;
 
 public class StoreToCsv {
 
+    // Folder where result CSVs are written, relative to the working directory (project root)
+    private static final String OUTPUT_DIR = "AgentTry";
+
     private static File gameFile;
     private static PrintWriter writer;
     public static String csvTitle;
@@ -149,7 +152,9 @@ public class StoreToCsv {
     public static void initCSV(){
         try {
             titleCSV();
-            gameFile = new File("/home/margarita/IdeaProjects/GVGP/AgentTry/"+csvTitle+".csv");
+            File outputDir = new File(OUTPUT_DIR);
+            outputDir.mkdirs();
+            gameFile = new File(outputDir, csvTitle + ".csv");
             writer = new PrintWriter(gameFile);
             agentGames = new StringBuilder();
             agentGames.append(csvFirstLine);
