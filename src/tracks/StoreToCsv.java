@@ -161,7 +161,9 @@ public class StoreToCsv {
             agentGames.append("\n");
             oneGameData = new String();
         } catch (FileNotFoundException e) {
-            System.out.println(e.getMessage());
+            // Stop right away: otherwise the games run and their results are lost in closeCSV()
+            throw new IllegalStateException(
+                    "Could not create results file " + gameFile.getAbsolutePath(), e);
         }
     }
     public static void closeCSV(){
@@ -183,7 +185,6 @@ public class StoreToCsv {
         oneGameData = oneGame.toString();
         agentGames.append(oneGameData);
         agentGames.append("\n");
-//        System.out.println("Game string " + oneGameData);
         oneGameData = new String();
     }
 
@@ -223,7 +224,7 @@ public class StoreToCsv {
 
         treeReuseGamma = String.valueOf(treeReuseGammaParam);
         maxNumSafetyChecks = String.valueOf(maxNumSafetyChecksParam);
-//        titleCSV();
+        titleCSV();
     }
 
     public static void storeGameId(String path, String name, int level){
@@ -315,7 +316,7 @@ public class StoreToCsv {
         ArrayList<String> loseTerminationLimit = new ArrayList<>();
         ArrayList<String> loseTerminationSprites = new ArrayList<>();
         for(GameDescription.TerminationData termination: gameDescription.getTerminationData()){
-//            System.out.println("Termination " + termination.win);
+            System.out.println("Termination " + termination.win);
             if(termination.win != null){
                 if(termination.win.equals("True")){
                     winTerminationType.add(termination.type);
