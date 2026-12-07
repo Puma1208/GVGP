@@ -39,3 +39,28 @@ This is likely because the ANT version that is installed with your version of Ec
 - In Eclipse, go to Eclipse -> Preferences -> Ant -> Runtime
 - Click on "Ant Home'' button on the right.
 - Select the folder, which you extracted ANT into (e.g., /Users/gvgai/ant/apache-ant-1.9.4/)
+
+## Code structure
+
+- [`src/`](src)
+  - `core/`, `ontology/`, `tools/`, `tracks/`: the GVGAI framework
+  - [`tracks/StoreToCsv.java`](src/tracks/StoreToCsv.java): records game data to CSV (added)
+  - [`tracks/singlePlayer/TestMultipleGames.java`](src/tracks/singlePlayer/TestMultipleGames.java): runs the experiment (added)
+  - [`MaastCTS2/`](src/MaastCTS2): the MCTS agent (modified)
+- [`examples/`](examples): game and level files
+- [`sprites/`](sprites): images used to draw the games
+- [`Jupyter/`](Jupyter): analysis notebooks and result data
+- [`AgentTry/`](AgentTry): experiment output
+
+For the framework's packages and entry points, see [doc/CODE_STRUCTURE.md](doc/CODE_STRUCTURE.md).
+
+## Changes to original repository
+
+### MaastCTS2
+
+- **Bug fix:** `NstPlayout` never moved to the parent node while scoring
+  N-grams. Added `currentActionNode = currentActionNode.getParent();`.
+- **Data export:** `Agent` and `MctsController` call `StoreToCsv` to record
+  the agent's parameters, the game state and the results.
+- **Default parameters:** the Progressive History exploration constant `c`
+  changed from 0.6 to 0.9.
