@@ -9,11 +9,8 @@ import MaastCTS2.heuristics.states.IPlayoutEvaluation;
 import MaastCTS2.move_selection.IMoveSelectionStrategy;
 import MaastCTS2.move_selection.MaxAvgScore;
 import MaastCTS2.playout.IPlayoutStrategy;
-import MaastCTS2.playout.MastPlayout;
 import MaastCTS2.playout.NstPlayout;
-import MaastCTS2.playout.RandomPlayout;
 import MaastCTS2.selection.ISelectionStrategy;
-import MaastCTS2.selection.ol.OlUctSelection;
 import MaastCTS2.selection.ol.ProgressiveHistory;
 import core.game.StateObservation;
 import core.player.AbstractPlayer;
@@ -26,7 +23,7 @@ public class Agent extends AbstractPlayer {
 
 	/**
 	 * constructor for competition
-	 * 
+	 *
 	 * @param so
 	 * @param elapsedTimer
 	 */
@@ -41,7 +38,7 @@ public class Agent extends AbstractPlayer {
 	}
 
 	public Agent(StateObservation so, ElapsedCpuTimer elapsedTimer,
-			ISelectionStrategy selectionStrategy, IPlayoutStrategy playoutStrategy, 
+			ISelectionStrategy selectionStrategy, IPlayoutStrategy playoutStrategy,
 			IMoveSelectionStrategy moveSelectionStrategy, IPlayoutEvaluation playoutEval,
 			boolean initBreadthFirst, boolean noveltyBasedPruning, boolean exploreLosses,
 			boolean knowledgeBasedEval, boolean detectDeterministicGames, boolean treeReuse,
@@ -51,7 +48,7 @@ public class Agent extends AbstractPlayer {
 										knowledgeBasedEval, treeReuse, treeReuseGamma, maxNumSafetyChecks, alwaysKB, noTreeReuseBFTI);
 		controller.init(so, elapsedTimer);
 	}
-	
+
 	public Agent(StateObservation so, ElapsedCpuTimer elapsedTimer, IController controller){
 		Agent.controller = controller;
 		controller.init(so,  elapsedTimer);
@@ -62,12 +59,12 @@ public class Agent extends AbstractPlayer {
 		Globals.knowledgeBase.update(stateObs);
 		return controller.chooseAction(stateObs, elapsedTimer);
 	}
-	
+
 	@Override
 	public void result(StateObservation stateObservation, ElapsedCpuTimer elapsedCpuTimer){
 		controller.result(stateObservation, elapsedCpuTimer);
     }
-	
+
 	@Override
 	public void draw(Graphics2D g){
 		if(Globals.DEBUG_DRAW){
